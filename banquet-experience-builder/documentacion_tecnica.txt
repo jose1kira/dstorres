@@ -1,0 +1,97 @@
+================================================================================
+DOCUMENTACIÓN TÉCNICA Y FUNCIONAL - BANQUET EXPERIENCE BUILDER
+================================================================================
+
+1. DESCRIPCIÓN GENERAL
+--------------------------------------------------------------------------------
+Banquet Experience Builder es una aplicación web interactiva diseñada para la 
+planificación, distribución y visualización de eventos y banquetes. Permite a 
+los organizadores diseñar el layout de un evento sobre un mapa en vista cenital 
+(top-down) utilizando un sistema de arrastrar y soltar (drag and drop). 
+
+El mayor valor de la aplicación radica en su capacidad para escalar los objetos 
+a dimensiones reales para una correcta planificación espacial, y su integración 
+con Inteligencia Artificial (Gemini) para generar previsualizaciones 
+fotorrealistas en primera persona de las zonas diseñadas.
+
+2. FUNCIONALIDADES PRINCIPALES
+--------------------------------------------------------------------------------
+* Selección de Entorno:
+  - Locaciones (Fincas): El usuario puede elegir entre 6 tipos de fincas 
+    (Tradicional, Cafetera, Moderna, etc.). Cada una renderiza un mapa SVG 
+    único con diferentes distribuciones de terreno, caminos, piscinas y árboles.
+  - Temáticas: Permite aplicar filtros visuales al mapa (Día Soleado, Atardecer, 
+    Noche Neón, Misterio Bosque) que cambian la atmósfera general del evento.
+
+* Sistema Drag & Drop (Arrastrar y Soltar):
+  - Zonas: Áreas delimitadas (VIP, Comidas, Pista de Baile, Escenario) que 
+    agrupan elementos. Al mover una zona, todos los elementos contenidos en ella 
+    (dentro de un radio de 150px) se mueven en conjunto.
+  - Elementos (Inventario): Objetos físicos (Carroza, Pasarela, Barra Molecular, 
+    etc.). Estos elementos están configurados con dimensiones a escala real 
+    (ej. Barra Molecular de 6m x 2m representada proporcionalmente en píxeles) 
+    para asegurar que el mapa sirva como una herramienta de medición real.
+
+* Visualización en Primera Persona (IA):
+  - Cada zona colocada en el mapa tiene un botón de "Ojo".
+  - Al hacer clic, se abre un modal que lista todos los elementos detectados 
+    físicamente dentro de esa zona.
+  - Botón "Generar Imagen": Construye un prompt detallado combinando la finca, 
+    la temática, el tipo de zona y los elementos exactos contenidos en ella.
+  - Utiliza el modelo `gemini-2.5-flash-image` para generar una imagen 
+    fotorrealista de alta calidad que muestra cómo se vería esa combinación en 
+    la vida real.
+
+3. ARQUITECTURA TÉCNICA Y STACK
+--------------------------------------------------------------------------------
+* Frontend Core:
+  - React 19: Biblioteca principal para la construcción de la interfaz.
+  - TypeScript: Tipado estático para interfaces de datos (Zonas, Elementos).
+  - Vite 6: Herramienta de build y servidor de desarrollo ultrarrápido.
+
+* Estilos y UI:
+  - Tailwind CSS v4: Framework de utilidades para el diseño responsivo y 
+    estilizado rápido de componentes.
+  - Lucide React: Biblioteca de iconos vectoriales ligeros.
+
+* Integración de Inteligencia Artificial:
+  - SDK: `@google/genai` (versión ^1.29.0).
+  - Modelo: `gemini-2.5-flash-image`.
+  - Autenticación: A través de la variable de entorno `GEMINI_API_KEY`.
+
+* Motor de Renderizado del Mapa:
+  - Mapas basados en SVG (`<svg>`) generados dinámicamente mediante React.
+  - Uso de funciones matemáticas (`Math.sin`, `Math.cos`) con semillas (seeds) 
+    para la generación procedural de vegetación (árboles) según la finca.
+
+4. ESTRUCTURA DE DATOS (ESTADO)
+--------------------------------------------------------------------------------
+El estado de la aplicación se maneja principalmente mediante `useState` en `App.tsx`:
+
+* `BaseItem`: Define las propiedades estáticas de un elemento del inventario 
+  (id, nombre, icono, colores, ancho y alto a escala).
+* `ZoneType`: Define las propiedades estáticas de una zona.
+* `PlacedItem` / `PlacedZone`: Representan instancias únicas de elementos o zonas 
+  colocadas en el lienzo. Contienen un `instanceId` único (generado con `Date.now()`) 
+  y coordenadas `x` e `y`.
+
+5. DETALLES DE IMPLEMENTACIÓN DEL DRAG & DROP
+--------------------------------------------------------------------------------
+Se utiliza la API nativa de HTML5 Drag and Drop (`onDragStart`, `onDragOver`, `onDrop`).
+- Al iniciar el arrastre (`handleDragStart`), se guarda en el `dataTransfer` el 
+  ID del elemento, si es nuevo o ya existente, y su tipo (zona o item).
+- Al soltar (`handleDrop`), se calculan las coordenadas relativas al contenedor 
+  del canvas usando `getBoundingClientRect()`.
+- Si se mueve una zona ya existente, el sistema calcula el delta de movimiento 
+  (`dx`, `dy`) y actualiza automáticamente las coordenadas de todos los `PlacedItems` 
+  que se encuentren dentro de su radio de influencia.
+
+6. FLUJO DEL PROMPT DE IA
+--------------------------------------------------------------------------------
+El prompt enviado a Gemini se construye dinámicamente en la función `handleGenerateImage`:
+1. Filtra los `placedItems` comparando sus coordenadas (x,y) con las de la zona.
+2. Extrae los nombres de los items detectados.
+3. Concatena: Finca + Temática + Tipo de Zona + [Lista de Elementos].
+4. Añade modificadores de calidad: "High quality, photorealistic, 8k resolution, 
+   cinematic lighting".
+5. La imagen retorna en formato Base64 y se renderiza directamente en el modal.
