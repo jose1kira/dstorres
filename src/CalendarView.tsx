@@ -56,8 +56,8 @@ export default function CalendarView() {
       {/* Header Section */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-stone-800">Calendario de Eventos</h2>
-          <p className="text-stone-500">Gestiona y visualiza las fechas de tus próximos montajes.</p>
+          <h2 className="text-2xl font-bold text-stone-800">Memoria Creativa</h2>
+          <p className="text-stone-500">Gestiona tus eventos y creaciones.</p>
         </div>
         {/* Botón 1: Agregar Evento */}
         <button className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-xl font-medium hover:bg-indigo-700 transition-colors shadow-sm">

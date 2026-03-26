@@ -48,7 +48,7 @@ export default function App() {
             }`}
           >
             <CalendarIcon className="w-5 h-5" />
-            Calendario
+            Memoria Creativa
           </button>
         </div>
       </div>
