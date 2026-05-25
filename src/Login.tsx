@@ -12,7 +12,7 @@ export default function Login({ onLogin }: LoginProps) {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (username === 'DSTorres' && password === 'aideas') {
+    if (username === 'AiDeas' && password === 'AiDeas') {
       onLogin();
     } else {
       setError('Usuario o contraseña incorrectos');
@@ -26,8 +26,7 @@ export default function Login({ onLogin }: LoginProps) {
           <div className="w-16 h-16 bg-indigo-100 text-indigo-600 rounded-2xl flex items-center justify-center mb-4">
             <Sparkles className="w-8 h-8" />
           </div>
-          <h1 className="text-2xl font-bold text-stone-800">Decorador de Fiestas</h1>
-          <p className="text-stone-500 font-medium mt-1">para DS Torres</p>
+          <h1 className="text-2xl font-bold text-stone-800">Decorador de fiestas</h1>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-5">
